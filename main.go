@@ -13,7 +13,17 @@ import (
 	"strings"
 
 	"os"
+	"time"
 )
+
+// slowPrint prints text one letter at a time, like game dialogue.
+func slowPrint(text string) {
+	for _, letter := range text {
+		fmt.Print(string(letter))
+		time.Sleep(30 * time.Millisecond)
+	}
+	fmt.Println()
+}
 
 
 
@@ -124,14 +134,12 @@ func catchPokemon(config *Config, name []string) error {
 	randomNumber := rand.IntN(5)
 
 	msg := fmt.Sprintf("Throwing a Pokeball at %s...", pokemon)
-	fmt.Println(msg)
+	slowPrint(msg)
 
 	if randomNumber == 0 {
 		value := fmt.Sprintf("%s was caught!", pokemon)
 		fmt.Println(value)
-		config.pokedex[pokemon] = PokemonStats{
-			BaseExperience: data.BaseExperience,
-		}
+		config.pokedex[pokemon] = data
 
 	} else {
 		value := fmt.Sprintf("%s escaped!", pokemon)
@@ -157,12 +165,18 @@ func inspectPokemon(config *Config, name []string) error {
 		fmt.Println("Unable To Show Stats")
 	} else {
 
-		fmt.Printf("Height:  %v", pokemon.Height)
-		fmt.Printf("Weight: %v", pokemon.Weight)
-		fmt.Printf("Base Experience:  %v", pokemon.BaseExperience)
+		fmt.Printf("Height:  %v\n", pokemon.Height)
+		fmt.Printf("Weight: %v\n", pokemon.Weight)
+		fmt.Printf("Base Experience:  %v\n", pokemon.BaseExperience)
 		fmt.Println("Types")
 		for i := 0; i < len(pokemon.PokemonType); i++ {
 			fmt.Println(pokemon.PokemonType[i].Type.Name)
+		}
+		fmt.Println("Stats")
+		for i :=0; i<len(pokemon.Stats); i++ {
+			fmt.Println(pokemon.Stats[i].BaseStat)
+			fmt.Println(pokemon.Stats[i].Stat.Name)
+			
 		}
 	}
 	return nil
@@ -363,7 +377,7 @@ type Person struct {
 }
 
 func main() {
-	fmt.Println("Welcome To Pokemon")
+	showTitle()
 	fmt.Println("To See locations type: map")
 	fmt.Println("To Go Back type: map-b")
 
