@@ -15,11 +15,34 @@ import (
 	"os"
 )
 
+
+
+
+
+
+type PokemonStat struct{
+	BaseStat int `json:"base_stat"`
+	Stat struct{
+		Name string `json:"name"`
+	} `json:"stat"`
+
+}
+
 type cliCommand struct {
 	name        string
 	description string
 	callback    func(*Config, []string) error
 }
+
+
+type Player struct{
+	Name string
+	Team [] PokemonStats
+
+}
+
+
+
 
 func commandExit(config *Config, name []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
@@ -121,9 +144,9 @@ func catchPokemon(config *Config, name []string) error {
 }
 
 func caughtPokemon(config *Config, name []string) error {
-	fmt.Println("Hello!, You have caught these pokemon: ")
+	fmt.Println("You have caught these pokemon: ")
 	for key := range config.pokedex {
-		fmt.Printf("%s", key)
+		fmt.Printf("%s\n", key)
 	}
 	return nil
 }
@@ -294,10 +317,17 @@ type PokemonTypes struct {
 }
 type PokemonStats struct {
 	Ability        []PokemonAbilities `json:"abilities"`
+	Stats []PokemonStat `json:"stats"`
 	BaseExperience int                `json:"base_experience"`
 	Height         int                `json:"height"`
 	Weight         int                `json:"weight"`
 	PokemonType    []PokemonTypes     `json:"types"`
+	Level   int 
+	MaxHP int
+	CurrentHP int
+
+
+	
 }
 
 type PokemonAbilities struct {
@@ -333,7 +363,7 @@ type Person struct {
 }
 
 func main() {
-	fmt.Println("Welcome To Pokedex")
+	fmt.Println("Welcome To Pokemon")
 	fmt.Println("To See locations type: map")
 	fmt.Println("To Go Back type: map-b")
 
@@ -352,6 +382,9 @@ func main() {
 		scanner.Scan()
 		input := strings.ToLower(scanner.Text())
 		fields := strings.Fields(input)
+		if len(fields) == 0 {
+			continue
+		}
 		cmdName := fields[0]
 		args := fields[1:]
 		if cmd, ok := commands[cmdName]; ok {
@@ -364,3 +397,4 @@ func main() {
 	}
 
 }
+
