@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -47,6 +48,7 @@ type cliCommand struct {
 
 type Player struct{
 	Name string
+	Age int
 	Team [] PokemonStats
 
 }
@@ -274,6 +276,8 @@ func commandMap(config *Config, name []string) error {
 	return nil
 }
 
+
+
 var commands = map[string]cliCommand{
 	"exit": {
 		name:        "exit",
@@ -376,8 +380,81 @@ type Person struct {
 	Age  int    `json:"age"`
 }
 
+func showMenu(scanner *bufio.Scanner) int{
+	fmt.Println("1. New Game 2. Load Game")
+	for {
+		scanner.Scan()
+		choice, err := strconv.Atoi(strings.TrimSpace(scanner.Text()))
+		if err != nil || choice < 1 || choice > 2 {
+			fmt.Println("Please type 1 or 2")
+			continue
+
+		}
+		return choice
+
+
+
+	}
+
+
+}
+
+func createPlayer(scanner *bufio.Scanner) Player{
+	fmt.Println("What is your name")
+	scanner.Scan()
+	name := scanner.Text()
+	fmt.Println("What is your age")
+	for{
+		scanner.Scan()
+		age, err := strconv.Atoi(strings.TrimSpace(scanner.Text()))
+		if err !=nil ||  age <1 || age >120{
+			fmt.Println("Please provide proper age")
+			continue
+		}
+		player:= Player{Name: name, Age: age}
+		return player
+
+	
+
+	}
+
+
+	
+
+
+}
+
+
+
+func showStarterPokemon(scanner *bufio.Scanner) string{
+	starters :=[] string {"bulbasaur", "charmander", "squirtle"}
+	fmt.Println("Choose your first partner: ")
+	for i := 0; i < len(starters); i++ {
+		fmt.Printf("%d. %s\n", i+1, starters[i])
+	}
+
+	// Keep asking until they type a valid number.
+	for {
+		fmt.Print("> ")
+		scanner.Scan()
+		choice, err := strconv.Atoi(strings.TrimSpace(scanner.Text()))
+		if err != nil || choice < 1 || choice > len(starters) {
+			fmt.Printf("Please type a number from 1 to %d\n", len(starters))
+			continue
+		}
+		return starters[choice-1]
+	}
+	
+
+
+
+}
+
+
+
 func main() {
 	showTitle()
+
 	fmt.Println("To See locations type: map")
 	fmt.Println("To Go Back type: map-b")
 
@@ -392,6 +469,19 @@ func main() {
 	newConfig.cache = pokecache.NewCache(5000000000)
 	newConfig.pokedex = pokeDex
 	scanner := bufio.NewScanner(os.Stdin)
+
+
+    game := showMenu(scanner)
+	if game == 1 {
+
+		player := createPlayer(scanner)
+		fmt.Printf("%s, what a beautiful name!\n", player.Name)
+		starter := showStarterPokemon(scanner)
+		fmt.Println("You choose", starter)
+	} else {
+		fmt.Println("Loading existing game")
+	}
+
 	for {
 		scanner.Scan()
 		input := strings.ToLower(scanner.Text())
@@ -409,6 +499,5 @@ func main() {
 		}
 
 	}
-
 }
 
